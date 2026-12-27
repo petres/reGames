@@ -4,8 +4,8 @@ import QtQuick
 Canvas {
     property string path: ""
     property color colour: "black"
-    onPathChanged: requestPaint()
-    onColourChanged: requestPaint()
+    readonly property string look: [path, colour, width, height].join(",")
+    onLookChanged: requestPaint()
     onPaint: {
         const g = getContext("2d")
         g.reset()
