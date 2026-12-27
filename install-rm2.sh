@@ -16,4 +16,4 @@ got=$(t 'cd /home/root/gamespaperkit.new && md5sum backend/entry resources.rcc m
 [ "$want" = "$got" ] || { echo "the copy differs"; exit 1; }
 t 'cd /home/root/gamespaperkit.new && ./backend/entry --check > /tmp/regames-kit-check.log 2>&1; r=$?; tail -n 1 /tmp/regames-kit-check.log; exit $r' || { echo "self-check failed: not installed"; exit 1; }
 t 'a=/home/root/xovi/exthome/appload/gamespaperkit; if [ -d $a ]; then rm -rf /home/root/gamespaperkit.old; mv $a /home/root/gamespaperkit.old; fi; mv /home/root/gamespaperkit.new $a && rm -f /tmp/regames-kit-check.log && ls -la $a'
-echo "installed on $host: AppLoad, Reload, then Games new"
+echo "installed on $host: AppLoad, Reload, then remarkGames"

@@ -1,7 +1,7 @@
 #!/bin/bash
 # The reMarkable 2 build (32-bit ARM), without Docker: pixi's Go, and Qt 6's rcc (RCC=..., or remarkAI's pixi env next to this repo, from a worktree too).
 #   ./build-rm2.sh       dist/rm2/gamespaperkit (the tablet), dist/pc/gamespaperkit (this machine, for tests)
-# This branch builds a second app beside "Games", to try the new look: "Games new", id gamespaperkit, with its own data and
+# This branch builds a second app beside "Games", to try the new look: "remarkGames", id gamespaperkit, with its own data and
 # settings folders; the saves of "Games" stay untouched and are not copied over.
 set -euo pipefail
 cd "$(dirname "$0")"
