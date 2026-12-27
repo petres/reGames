@@ -41,7 +41,7 @@ const (
 const (
 	maxLog      = 6
 	maxArmies   = 999     // in one region
-	maxMoves    = 1 << 40 // the move counter stops here; a save above it is refused
+	maxMoves    = 1 << 30 // the move counter stops here; a save above it is refused
 	startArmies = 2       // in each region at the start
 	minIncome   = 3
 	maxRally    = 4
