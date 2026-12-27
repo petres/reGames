@@ -7,7 +7,8 @@ import "views.js" as V
 
 // The Light look of the dungeon (Settings, Dungeon look: Light) is the look of 0.7.9, pixel for pixel: each shot of
 // the page equals the shot of 0.7.9 in testdata/light/, upright and on its side, colour on and off.
-// The colour-off shots (-off) have the reMarkable 2 build's greys (docs/colour.md), else they are 0.7.9's.
+// In this fork the shots are its own: the page of 0.7.9 with the black bar, the new buttons and the reMarkable 2
+// build's greys with colour off (docs/colour.md). A change of the look draws them again.
 // The shots of 0.7.9 were taken by this test at the release head of 0.7.9, written to the folder of
 // GAMESPAPER_QMLTEST_SHOTS: GAMESPAPER_QMLTEST_SHOTS=dir tools/qml-test.sh games/deephalls/testdata/tst_light.qml
 Item {

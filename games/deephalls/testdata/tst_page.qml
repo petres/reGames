@@ -97,7 +97,7 @@ Item {
                     // the frame: white just inside the map, black just outside
                     const m = tiles[0].parent.mapToItem(root, 0, 0)
                     compare(String(img.pixel(Math.round(m.x) + 1, Math.round(m.y) + 40)), String(Theme.dungeonOnDark), n + ": the frame inside")
-                    compare(String(img.pixel(Math.round(m.x) - 1, Math.round(m.y) + 40)), String(Theme.ink), n + ": the frame outside")
+                    if (m.x >= 1) compare(String(img.pixel(Math.round(m.x) - 1, Math.round(m.y) + 40)), String(Theme.ink), n + ": the frame outside")
                 }
             }
             Prefs.colour = true; form(false)

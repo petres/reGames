@@ -14,8 +14,8 @@ Item {
         anchors.centerIn: parent
         width: Math.round(Math.min(parent.width - 80 * lc.app.u, 1100 * lc.app.u))
         height: Math.round(lq.implicitHeight + 100 * lc.app.u)
-        color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
-        radius: Math.round(18 * lc.app.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+        radius: Math.round(Theme.radius * lc.app.u); antialiasing: true
         MouseArea { anchors.fill: parent }
         Column {
             id: lq

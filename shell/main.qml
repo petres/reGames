@@ -211,7 +211,11 @@ Rectangle {
             send(1, {})
             redrawSoon.restart()
         }
-        function closeApp() { root.close() }
+        // The bar's Close, on every page. A together game that runs asks first, as Back does; its yes opens the list.
+        function closeApp() {
+            if (togetherLive && together.state !== "offline") { closeRules(); back(); return }
+            root.close()
+        }
         function openSettings() { if (gameId !== "" || shellPage !== "") back(); listPage.openSettings() }
         function setRoom(address) { send(60, { address: String(address || "") }) }
         function rotate() { Prefs.turn = (Prefs.turn + 90) % 360; redrawSoon.restart() }
@@ -248,7 +252,7 @@ Rectangle {
             visible: app.gameId !== "" && app.busy && app.rulesId === ""
             anchors.centerIn: parent; z: 30
             width: Math.round(busyLabel.implicitWidth + 100 * app.u); height: Math.round(160 * app.u)
-            color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
+            color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink; radius: Math.round(Theme.radius * app.u); antialiasing: true
             Label { id: busyLabel; anchors.centerIn: parent; font.pixelSize: Math.round(Theme.big * app.u); text: "Making the game …" }
         }
 
@@ -261,9 +265,9 @@ Rectangle {
             anchors.bottomMargin: Math.round(40 * app.u)
             width: Math.round(Math.min(parent.width - 80 * app.u, noticeLabel.implicitWidth + 80 * app.u))
             height: Math.round(noticeLabel.implicitHeight + 50 * app.u)
-            radius: Math.round(12 * app.u); antialiasing: true
+            radius: Math.round(Theme.radius * app.u); antialiasing: true
             color: app.noticeError ? Theme.ink : Theme.paper
-            border.width: Theme.outline
+            border.width: Theme.frame
             border.color: Theme.ink
             Label {
                 id: noticeLabel

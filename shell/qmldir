@@ -53,3 +53,7 @@ LeaveCard LeaveCard.qml
 Diary Diary.qml
 Notice Notice.qml
 NumberSquare NumberSquare.qml
+Icon Icon.qml
+BarLine BarLine.qml
+Scroller Scroller.qml
+SideBar SideBar.qml

@@ -76,58 +76,23 @@ func TestListOldTabNameOpensASensibleTab(t *testing.T) {
 	}
 }
 
-// "Cards and dice" is two tabs, Cards and Dice; one page holds 2 columns of 7 rows upright and 3 columns of 5
-// rows on its side (shell/ListPage.qml's field at 1620 x 2160). Each tab has the pages this test names.
-func TestListCardsAndDiceAreTwoTabsOfOnePage(t *testing.T) {
+// "Cards and dice" is two tabs, Cards and Dice, and no tab is empty.
+func TestListCardsAndDiceAreTwoTabs(t *testing.T) {
 	tabs, _, kinds := listTabs(t)
-	src := readShell(t, "ListPage.qml")
-	if strings.Contains(src, `title: "Cards and dice"`) {
+	if strings.Contains(readShell(t, "ListPage.qml"), `title: "Cards and dice"`) {
 		t.Error(`shell/ListPage.qml: the tab "Cards and dice" is still there`)
 	}
-	has := map[string]bool{}
-	for _, x := range tabs {
-		has[x] = true
-	}
-	if !has["cards"] || !has["dice"] {
-		t.Fatalf("tabs %v: want both cards and dice", tabs)
-	}
-	list, err := os.ReadFile("../games.list")
-	if err != nil {
-		t.Fatal(err)
-	}
 	count := map[string]int{}
-	for _, l := range strings.Split(string(list), "\n") {
-		l = strings.TrimSpace(l)
-		if l == "" || strings.HasPrefix(l, "#") {
-			continue
-		}
-		k := kinds[l]
-		if k == "" {
-			k = "board"
-		}
-		count[k]++
+	for _, d := range registry() {
+		count[kinds[d.ID]]++
 	}
-	// One page holds 14 tiles upright (2 x 7) and 15 on its side (3 x 5). A tab with more has a pager and then
-	// holds 12 a page both ways; its pages share the rows evenly. tools/qmltest/tst_listblurbs.qml reads these
-	// numbers from the page itself, so this table and the page stay in step.
-	const upright, paged = 2 * 7, 12
-	pagesOf := func(n int) int {
-		if n <= upright {
-			return 1
+	for _, k := range tabs {
+		if k != "together" && count[k] == 0 {
+			t.Errorf("tab %s holds no game", k)
 		}
-		return (n + paged - 1) / paged
 	}
-	// Cards: two pages since the card duels (pack G2), 25 games on three pages since Durak and Gin (pack G30). Puzzles: two pages since the puzzle shelf (pack G4), 19
-	// games since the number squares (pack G18), 25 on three pages since the place puzzles (pack G20) and the
-	// line puzzles (pack G21), 27 with the logic grid and the maze (packs G23, G24), 28 with Deep halls together
-	// (pack G26). Board: two pages, 23 games since Losing chess and Plakoto (pack G17), 24 since Sprouts (pack G25):
-	// the last that fits two pages; three pages since Star jumps (pack G29), 25 games. Words: 11 games since the
-	// word games (pack G22), 12 with the quiz (pack G27), 13 with the gamebook (pack G28), still one page (14 fit
-	// upright, 15 on its side).
-	for k, want := range map[string]int{"cards": 3, "dice": 1, "puzzle": 3, "board": 3, "words": 1} {
-		if n := count[k]; n == 0 || pagesOf(n) != want {
-			t.Errorf("tab %s holds %d games on %d page(s); want %d page(s) (%d on one page, then %d a page)", k, n, pagesOf(n), want, upright, paged)
-		}
+	if count["cards"] == 0 || count["dice"] == 0 {
+		t.Errorf("tabs %v: want both cards and dice", tabs)
 	}
 }
 

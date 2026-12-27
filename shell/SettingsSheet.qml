@@ -135,7 +135,7 @@ Sheet {
         }
         Rectangle {
             width: parent.width; height: Math.round(Theme.touch * s.app.u)
-            radius: Math.round(10 * s.app.u); antialiasing: true
+            radius: Math.round(Theme.btnRadius * s.app.u); antialiasing: true
             color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
             Label { id: addr; anchors.centerIn: parent; font.bold: true; font.pixelSize: Math.round(Theme.big * s.app.u); text: "" }
         }

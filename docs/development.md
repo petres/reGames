@@ -132,23 +132,33 @@ does not load moves aside to `<id>.json.bad`, and the game starts new. The first
 overwritten: a later one goes to `<id>.json.bad.2`. When the move fails, the notice says so, the file stays
 in its place, and the helper writes nothing there until it starts again.
 
-The screen of the tablet is slow and grey. Keep pages still: no animation, no scrolling, buttons large enough for
+The screen of the tablet is slow and grey. Keep pages still: no animation, buttons large enough for
 a finger. A page must work upright and on its side (`app.landscape`).
 
-### No scrolling
+### Scrolling
 
-The owner's rule: "eink is not good for scrolling generally".
-
-- No screen scrolls by finger.
-- First fit the content on one page: use columns, or close a gap.
+- A game's page never scrolls. Fit it on the screen: use columns, or close a gap. When it still does not fit, cut
+  the content into pages with Older and Newer.
 - Keep text sizes and touch targets as they are.
-- When it still does not fit, cut the content into pages.
-- A page turn is one tap and one redraw: Back and Next, or Older and Newer.
-- The list pages its tiles (`shell/ListPage.qml`); the rule book pages its text (`shell/RuleBook.qml`).
-- Use no `ScrollView`, `ScrollBar` or `ScrollIndicator`.
-- Give every `Flickable`, `ListView` or `GridView` the line `interactive: false`.
-- `helper/noscroll_test.go` checks every QML file and fails on a new scroll area.
-- Its allow-list `noScrollKept` names each kept case and its reason. It is empty now.
+- The app's own long pages (the list, the rule book, the rules, the records, tonight's sheet) scroll in steps:
+  `shell/Scroller.qml`. The content follows the finger about 100 pixels at a time, each step one update of the
+  screen. Nothing glides.
+- What stands in a `Scroller` takes its tap through a function `tap()` and shows a press through `press(down)`,
+  as `shell/Btn.qml` does. A `MouseArea` in there gets no touch.
+- Use no `ScrollView`, `ScrollBar` or `ScrollIndicator`. Give every `Flickable`, `ListView` or `GridView` the line
+  `interactive: false`. `helper/noscroll_test.go` checks every QML file.
+
+### The look
+
+The look is that of remarkKit, the kit of this fork's sister apps for the reMarkable 2.
+
+- `shell/Bar.qml` is the black bar (`shell/SideBar.qml` on top of a side panel), as high as a button: Back, the title, the status, the page's own buttons in
+  words, then icons: Rules, Turn, a line, Redraw, Close. Put a page's buttons inside it; they turn white on black.
+- A button on the page is white with a black frame. It is black when it is the main action (`strong`), a chosen
+  option (`on`) or pressed. A pressed button always turns the other way round.
+- The options of a `Choice` and the tabs of the list are joined cells with square corners.
+- Tiles, cards and sheets have the frame `Theme.frame` and the corners `Theme.radius`.
+- The icons are in `shell/Icons.js`. One icon has one meaning.
 
 Colour: take every colour from a role in `shell/Theme.qml` (`Theme.select`, `Theme.good`, `Theme.bad` …), never a
 value. Each role has a black-and-white form for **Colour: off**. Give every coloured mark a second sign: a shape, a
@@ -177,8 +187,7 @@ Packing: Qt 6 reads no file in a qrc by XMLHttpRequest. So `build.sh` turns each
 The reader loads it relative to `shell/`, like the game pages, because AppLoad adds its own qrc prefix.
 A game without the file shows "No rules written yet."
 
-The reader shows the rules in pages without scrolling. A page breaks only between sentences, and a heading never
-ends a page. While it is open, the screen sends the helper message 5, as when leaving a game: the tablet stops
+The reader shows the rules as one text that scrolls in steps. While it is open, the screen sends the helper message 5, as when leaving a game: the tablet stops
 thinking and the chess clock stops. Closing sends message 2, and the game goes on as it was. The reader runs no
 timer.
 

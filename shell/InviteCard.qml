@@ -56,8 +56,8 @@ Item {
         x: Math.floor((parent.width - width) / 2); y: Math.floor((parent.height - height) / 2)
         width: Math.round(Math.min(parent.width - 80 * ic.u, 1100 * ic.u))
         height: Math.round(col.implicitHeight + 100 * ic.u)
-        color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
-        radius: Math.round(18 * ic.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+        radius: Math.round(Theme.radius * ic.u); antialiasing: true
         Column {
             id: col
             x: Math.round(50 * ic.u); y: Math.round(50 * ic.u); width: parent.width - 2 * x
@@ -80,7 +80,7 @@ Item {
             Item {
                 readonly property string game: ic.ask ? ic.ask.game : ic.late ? ic.late.game : ""
                 width: parent.width; height: Math.max(askPic.height, Math.ceil(askTitle.implicitHeight))
-                GamePic { id: askPic; size: Math.round(96 * ic.u); gameId: parent.game; title: askTitle.text }
+                GamePic { id: askPic; size: Math.max(96, Math.round(96 * ic.u)); gameId: parent.game; title: askTitle.text }
                 Label {
                     id: askTitle
                     x: askPic.width + Math.round(24 * ic.u); width: parent.width - x

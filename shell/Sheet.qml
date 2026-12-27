@@ -45,8 +45,8 @@ Rectangle {
         x: Math.floor((parent.width - width) / 2); y: Math.floor((parent.height - height) / 2)
         width: Math.round(Math.min(parent.width - 80 * s.app.u, 1400 * s.app.u))
         height: Math.round(Math.max(s.tallest, col.implicitHeight) + 136 * s.app.u + buttons.height)
-        color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
-        radius: Math.round(16 * s.app.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+        radius: Math.round(Theme.radius * s.app.u); antialiasing: true
         MouseArea { anchors.fill: parent }
         Column {
             id: col
@@ -56,7 +56,7 @@ Rectangle {
             onImplicitHeightChanged: s.grow()
             Item {
                 width: parent.width; height: Math.max(headPic.visible ? headPic.height : 0, headTitle.implicitHeight)
-                GamePic { id: headPic; visible: s.pic !== ""; size: Math.round(96 * s.app.u); gameId: s.pic; title: s.title }
+                GamePic { id: headPic; visible: s.pic !== ""; size: Math.max(96, Math.round(96 * s.app.u)); gameId: s.pic; title: s.title }
                 Label {
                     id: headTitle
                     x: headPic.visible ? headPic.width + Math.round(24 * s.app.u) : 0

@@ -14,7 +14,7 @@ Item {
     property int sel: -1
     property bool notes: false
 
-    readonly property int barH: Math.round((Theme.touch + 40) * u)
+    readonly property int barH: Math.round(Theme.barH * u)
     readonly property int padH: Math.round(380 * u)
     readonly property int cell: land
         ? Math.floor(Math.min(height - barH - 40 * u, width - 700 * u) / 9)

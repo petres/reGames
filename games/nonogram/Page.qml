@@ -18,7 +18,7 @@ Item {
     readonly property int n: v ? v.size : 10
     readonly property int maxRow: v ? Math.max.apply(null, v.rows.map(r => Math.max(1, r.length))) : 1
     readonly property int maxCol: v ? Math.max.apply(null, v.cols.map(c => Math.max(1, c.length))) : 1
-    readonly property int barH: Math.round((Theme.touch + 40) * u)
+    readonly property int barH: Math.round(Theme.barH * u)
     readonly property int toolsW: land ? Math.round(420 * u) : 0
     readonly property int toolsH: land ? 0 : Math.round(170 * u)
     readonly property real k: 0.6 // a clue number's share of a cell

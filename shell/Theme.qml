@@ -139,6 +139,16 @@ QtObject {
     readonly property int outline: 4
     // A finger needs about 9 mm: 80 px at 229 ppi. Buttons are 96 px high.
     readonly property int touch: 96
+    // The look of the bar, buttons and cards (remarkKit's): the black bar is as high as a button.
+    readonly property int barH: 96
+    readonly property int frame: 3       // the frame of a button, tile or card, in real pixels
+    readonly property int btnRadius: 14  // a button on the page; in the bar and in a Choice they are square
+    readonly property int radius: 28     // a tile, card or sheet
+    readonly property int label: 32      // a button's words, bold
+    readonly property color disabled: "#777777"    // what can not be used now, the lines in the bar
+    // Scroller.qml: how far the finger goes for one step; a touch that moved less than tapSlop is a tap.
+    readonly property int scrollStep: 116
+    readonly property int tapSlop: 35
     property FontLoader inter: FontLoader { source: "fonts/Inter-Regular.ttf" }
     property FontLoader interBold: FontLoader { source: "fonts/Inter-Bold.ttf" }
     property FontLoader source: FontLoader { source: "fonts/SourceSerif4-Regular.ttf" }

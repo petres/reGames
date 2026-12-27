@@ -81,7 +81,7 @@ Item {
 
     // Below the bar only: a tap on "‹ Games", Rules or New reaches its button at once.
     MouseArea {
-        anchors.fill: parent; anchors.topMargin: Math.round((Theme.touch + 40) * card.app.u)
+        anchors.fill: parent; anchors.topMargin: Math.round(Theme.barH * card.app.u)
         onClicked: if (Date.now() - card.cameAt >= 1000) card.looked = true
     }
     // On its side over the board: the board's left edge and width on the card (read again each time the card
@@ -98,8 +98,8 @@ Item {
         width: Math.round(Math.min((card.overArea ? card.areaBox.width : card.facing % 180 === 0 ? parent.width : parent.height)
             - 80 * card.app.u, 1100 * card.app.u))
         height: Math.round(col.implicitHeight + 90 * card.app.u)
-        color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
-        radius: Math.round(18 * card.app.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+        radius: Math.round(Theme.radius * card.app.u); antialiasing: true
         MouseArea { anchors.fill: parent }
         Column {
             id: col

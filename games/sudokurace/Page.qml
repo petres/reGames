@@ -25,7 +25,7 @@ Item {
     onVChanged: if (v && v.round !== round) { round = v.round; sel = -1 }
 
     readonly property int gap: Math.round(30 * u)
-    readonly property int barH: Math.round((Theme.touch + 40) * u)
+    readonly property int barH: Math.round(Theme.barH * u)
     readonly property int rowH: Math.round(64 * u)
     readonly property int progH: 2 * rowH + Math.round(16 * u)
     readonly property int padH: Math.round(380 * u)

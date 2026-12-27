@@ -3,7 +3,7 @@ import QtTest
 import "../../shell"
 
 // The keys on the rules page: Backspace does nothing (it closed the rules before), Escape closes them,
-// Right and Left turn the pages. No key reaches the page behind.
+// Right and Left scroll a view on and back. No key reaches the page behind.
 Item {
     id: root
     width: 1620; height: 2160
@@ -54,6 +54,22 @@ Item {
         function test_bEscapeCloses() {
             keyClick(Qt.Key_Escape)
             compare(fake.closes, 1, "Escape does not close the rules")
+        }
+
+        function test_cRightAndLeftScroll() {
+            const sc = find(rules, k => k.objectName === "rulesScroller")
+            rules.blocks = Array.from({ length: 60 }, (x, i) => ({ kind: "p", text: "Line " + i + "." }))
+            tryVerify(() => sc.contentHeight > 2 * sc.height)
+            keyClick(Qt.Key_Right)
+            const one = sc.contentY
+            verify(one > sc.height / 2 && one < sc.height, "Right goes a view on: " + one)
+            keyClick(Qt.Key_Left)
+            compare(sc.contentY, 0, "Left goes back")
+        }
+        function find(it, f) {
+            if (f(it)) return it
+            for (let i = 0; i < it.children.length; i++) { const r = find(it.children[i], f); if (r) return r }
+            return null
         }
     }
 }

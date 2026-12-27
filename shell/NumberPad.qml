@@ -12,7 +12,7 @@ Column {
     Label { text: pad.title; font.pixelSize: Math.round(Theme.body * pad.u); font.bold: true; visible: pad.title !== "" }
     Rectangle {
         width: Math.round(Math.max(numberLabel.implicitWidth + 60 * pad.u, 360 * pad.u)); height: Math.round(Theme.touch * pad.u)
-        radius: Math.round(10 * pad.u); antialiasing: true
+        radius: Math.round(Theme.btnRadius * pad.u); antialiasing: true
         color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
         Label {
             id: numberLabel

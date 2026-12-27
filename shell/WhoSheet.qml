@@ -108,7 +108,7 @@ Item {
             Label { font.bold: true; font.pixelSize: Math.round(Theme.body * ws.u); text: "Code from the other tablet" }
             Rectangle {
                 width: Math.round(520 * ws.u); height: Math.round(Theme.touch * ws.u)
-                radius: Math.round(10 * ws.u); antialiasing: true
+                radius: Math.round(Theme.btnRadius * ws.u); antialiasing: true
                 color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
                 Label { id: code; anchors.centerIn: parent; font.bold: true; font.pixelSize: Math.round(Theme.big * ws.u); font.letterSpacing: Math.round(10 * ws.u); text: "" }
             }

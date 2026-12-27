@@ -17,7 +17,7 @@ Item {
     }
     readonly property bool away: !!person && person.state === "away"
     anchors.fill: parent
-    anchors.topMargin: Math.round((Theme.touch + 40) * u) // under the game's bar
+    anchors.topMargin: Math.round(Theme.barH * u) // under the game's bar
     visible: app.gameId !== "" && app.rulesId === "" && (asked !== null || wanting)
     onVisibleChanged: if (!visible) app.redrawLater()
     KeyHold { holder: wc; on: wc.visible } // a typed key changes nothing in the game behind the card
@@ -28,8 +28,8 @@ Item {
         x: Math.floor((parent.width - width) / 2); y: Math.floor((parent.height - height) / 2)
         width: Math.round(Math.min(parent.width - 80 * wc.u, 1100 * wc.u))
         height: Math.round(col.implicitHeight + 100 * wc.u)
-        color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
-        radius: Math.round(18 * wc.u); antialiasing: true
+        color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+        radius: Math.round(Theme.radius * wc.u); antialiasing: true
         Column {
             id: col
             x: Math.round(50 * wc.u); y: Math.round(50 * wc.u); width: parent.width - 2 * x
@@ -51,7 +51,7 @@ Item {
             // The game: its picture (96 px, docs/pictures.md), its name and who starts.
             Item {
                 width: parent.width; height: Math.max(waitPic.height, Math.ceil(waitTitle.implicitHeight))
-                GamePic { id: waitPic; size: Math.round(96 * wc.u); gameId: wc.app.gameId; title: waitTitle.text }
+                GamePic { id: waitPic; size: Math.max(96, Math.round(96 * wc.u)); gameId: wc.app.gameId; title: waitTitle.text }
                 Label {
                     id: waitTitle
                     x: waitPic.width + Math.round(24 * wc.u); width: parent.width - x

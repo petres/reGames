@@ -420,13 +420,7 @@ Item {
             width: parent.width
             y: Math.round(20 * page.u)
             spacing: Math.round(16 * page.u)
-            Flow {
-                width: parent.width; spacing: Math.round(14 * page.u)
-                Btn { u: page.u; quiet: true; text: "‹ Games"; onClicked: page.app.back() }
-                Btn { u: page.u; quiet: true; text: "Rules"; onClicked: page.app.showRules("plakoto") }
-                Btn { u: page.u; quiet: true; text: "Turn"; onClicked: page.app.rotate() }
-                Btn { u: page.u; quiet: true; text: "Redraw"; onClicked: page.app.redraw() }
-            }
+            SideBar { width: parent.width; app: page.app }
             Label { font.bold: true; font.pixelSize: Math.round(Theme.title * page.u); text: "Plakoto" }
             PlayerLine { width: parent.width; stacked: true; side: page.flipped ? 0 : 1 }
             PlayerLine { width: parent.width; stacked: true; side: page.flipped ? 1 : 0 }

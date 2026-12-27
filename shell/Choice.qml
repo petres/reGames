@@ -25,11 +25,11 @@ Column {
     Label { text: c.title; font.pixelSize: Math.round(Theme.body * c.u); font.bold: true }
     Flow {
         width: c.width
-        spacing: Math.round(14 * c.u)
+        spacing: -Theme.frame // the cells share their frames: one strip, on more lines when it is long
         Repeater {
             model: c.options
             Btn {
-                u: c.u; quiet: true
+                u: c.u; cell: true
                 text: c.bare ? Levels.label(modelData[0], c.options.length) : modelData[1]
                 on: c.value === modelData[0]
                 onClicked: c.value = modelData[0]

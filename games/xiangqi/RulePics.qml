@@ -1,20 +1,18 @@
 import QtQuick
 import "../../shell"
 
-// The picture pages of the Xiangqi rules (shell/RulesPage.qml shows them after the text): one small drawing per
-// piece with the points it may reach, and a line under it. As many drawings as fit on a page; no scrolling.
+// The pictures of the Xiangqi rules (shell/RulesPage.qml shows them after the text): one small drawing per piece
+// with the points it may reach, and a line under it; two in a row where there is room.
 // A ring with a dot is a point the piece may reach, a thick ring a piece it may take; a piece in the way stays
 // unmarked behind it.
 Item {
     id: pics
     property real u: 1
-    property int at: 0 // the picture page on screen, from 0
     readonly property int cols: width >= Math.round(1100 * u) ? 2 : 1
-    readonly property int rows: Math.max(1, Math.floor(height / Math.round(560 * u)))
-    readonly property int per: cols * rows
-    readonly property int count: Math.ceil(kinds.length / per)
     readonly property real cw: width / cols
-    readonly property real ch: height / rows
+    readonly property real ch: Math.round(760 * u)
+    y: Math.round(40 * u)
+    height: Math.ceil(kinds.length / cols) * ch
 
     // Each drawing: a window of the board, cols by rows points; palace: [col, row] of a palace's middle point;
     // river: the row above which the river runs; pieces [col, row, kind, side]; to: points it may reach;
@@ -46,15 +44,14 @@ Item {
     }
 
     Repeater {
-        model: pics.per
+        model: pics.kinds.length
         Item {
             id: cell
-            readonly property int k: pics.at * pics.per + index
-            readonly property var d: k < pics.kinds.length ? pics.kinds[k] : null
-            visible: !!d
+            readonly property int k: index
+            readonly property var d: pics.kinds[k]
             x: (index % pics.cols) * pics.cw; y: Math.floor(index / pics.cols) * pics.ch
             width: pics.cw; height: pics.ch
-            readonly property int capH: Math.round(150 * pics.u)
+            readonly property int capH: Math.round(230 * pics.u)
             readonly property int s: !d ? 1 : Math.floor(Math.min((width - Math.round(60 * pics.u)) / d.c, (height - capH - Math.round(40 * pics.u)) / d.r))
             Item {
                 id: win

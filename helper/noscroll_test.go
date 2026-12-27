@@ -9,14 +9,16 @@ import (
 	"testing"
 )
 
-// The owner's rule: no screen scrolls by finger. A list or text that does not fit gets pages; a page turn is
-// one tap and one redraw. So no part of the screen has a ScrollView, a scroll bar or a scroll indicator, and
-// every Flickable, ListView, GridView, PathView, TableView or SwipeView says `interactive: false` itself.
+// No game scrolls by finger, and nothing glides: every Flickable, ListView, GridView, PathView, TableView or SwipeView
+// says `interactive: false` itself, and there is no ScrollView, scroll bar or scroll indicator. The app's own long
+// pages (the list, the rules, the records) move in steps through shell/Scroller.qml, the one way to scroll; a game
+// that uses it fails here.
 // noScrollKept names each kept case ("file: element") and why; it is empty now. A stale entry fails too.
 var noScrollKept = map[string]string{}
 
 var (
 	scrollElement = regexp.MustCompile(`(?:^|[^A-Za-z0-9_])(?:[A-Za-z_][A-Za-z0-9_]*\.)?(Flickable|ListView|GridView|PathView|TableView|SwipeView|ScrollView|ScrollBar|ScrollIndicator)\s*\{`)
+	scroller      = regexp.MustCompile(`(?:^|[^A-Za-z0-9_])Scroller\s*\{`)
 	interactiveOn = regexp.MustCompile(`interactive\s*[:=]\s*(?:[^f\s]|f[^a])`)
 )
 
@@ -35,6 +37,9 @@ func TestNoScrollByFinger(t *testing.T) {
 			n++
 			src := string(b)
 			name := filepath.ToSlash(strings.TrimPrefix(p, "../"))
+			if strings.HasPrefix(name, "games/") && scroller.MatchString(src) {
+				t.Errorf("%s: a Scroller; a game's page fits the screen (docs/development.md, Scrolling)", name)
+			}
 			for _, m := range interactiveOn.FindAllString(src, -1) {
 				t.Errorf("%s: %q turns finger scrolling on", name, m)
 			}
@@ -47,7 +52,7 @@ func TestNoScrollByFinger(t *testing.T) {
 				}
 				switch kind {
 				case "ScrollView", "ScrollBar", "ScrollIndicator":
-					t.Errorf("%s: a %s; use pages (docs/development.md, No scrolling)", name, kind)
+					t.Errorf("%s: a %s; use shell/Scroller.qml (docs/development.md, Scrolling)", name, kind)
 				default:
 					if !strings.Contains(ownText(block(src[at[1]-1:])), "interactive: false") {
 						t.Errorf("%s: a %s without interactive: false; a finger could scroll it", name, kind)

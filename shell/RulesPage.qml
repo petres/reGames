@@ -1,7 +1,8 @@
 import QtQuick
+import "Icons.js" as Icons
 
-// The rules of one game (games/<id>/rules.md), shown in pages: no scrolling on e-ink. Back and Next turn the
-// pages; a page breaks only between sentences, and a heading never ends a page. The reader runs no timer.
+// The rules of one game (games/<id>/rules.md): one text that scrolls in steps under the bar (Scroller.qml); on a
+// keyboard cover Right, Down or Space go a view on, Left or Up back. The reader runs no timer.
 // main.qml opens it over the game (app.showRules) and pauses the game while it is open. Format: docs/development.md.
 Rectangle {
     id: reader
@@ -12,21 +13,16 @@ Rectangle {
 
     property string title: ""
     property var blocks: []   // {kind: "h" | "p" | "li", text}
-    property var pages: []    // each page: a list of blocks; a long paragraph may run on over pages
-    property int at: 0
     property bool missing: false
-    // Games with picture pages after the text (games/<id>/RulePics.qml: properties u, at, count). Only these look
-    // the file up, so the other games do no failed lookup.
+    // Games with pictures after the text (games/<id>/RulePics.qml: properties u and width, its own height). Only
+    // these look the file up, so the other games do no failed lookup.
     readonly property var picGames: ["xiangqi"]
     property var pics: null
-    readonly property int picCount: pics ? pics.count : 0
-    readonly property int total: pages.length + picCount
-    readonly property bool showPics: at >= pages.length
 
     readonly property int bodySize: Math.round(Theme.big * u)
     readonly property int headSize: Math.round(Theme.title * u)
     readonly property int gap: Math.round(22 * u)        // between paragraphs
-    readonly property int headGap: Math.round(40 * u)    // above a heading that does not start the page
+    readonly property int headGap: Math.round(40 * u)    // above a heading that does not start the text
     readonly property int indent: Math.round(56 * u)     // a list line: the dot, then the text
     readonly property int textW: Math.min(Math.round(1400 * u), width - 2 * Math.round(80 * u))
 
@@ -52,76 +48,22 @@ Rectangle {
         return out
     }
 
-    // The sentences of a paragraph, each with its stop and the space after it.
-    function sentences(text) {
-        return text.match(/[^.!?]+(?:[.!?]+|$)\s*/g) || [text]
-    }
-
-    function heightOf(kind, text) {
-        meas.width = kind === "li" ? textW - indent : textW
-        meas.font.bold = kind === "h"
-        meas.font.pixelSize = kind === "h" ? headSize : bodySize
-        meas.text = text
-        return Math.ceil(meas.implicitHeight)
-    }
     function spaceAbove(kind, first) { return first ? 0 : kind === "h" ? headGap : gap }
-
-    function paginate() {
-        const room = Math.max(pageArea.height, 4 * bodySize)
-        const result = []
-        let page = [], used = 0
-        function flush() { if (page.length) result.push(page); page = []; used = 0 }
-        function fits(kind, text) { return used + spaceAbove(kind, page.length === 0) + heightOf(kind, text) <= room }
-        function put(kind, text, cont) {
-            used += spaceAbove(kind, page.length === 0) + heightOf(kind, text)
-            page.push({ kind: kind, text: text, cont: !!cont })
-        }
-        for (let i = 0; i < blocks.length; i++) {
-            const b = blocks[i]
-            if (b.kind === "h") {
-                // A heading stays with the first sentence after it.
-                const next = blocks[i + 1]
-                const first = next ? sentences(next.text)[0] : ""
-                const need = spaceAbove("h", page.length === 0) + heightOf("h", b.text)
-                    + (next ? gap + heightOf(next.kind, first) : 0)
-                if (used + need > room) flush()
-                put("h", b.text)
-                continue
-            }
-            if (fits(b.kind, b.text)) { put(b.kind, b.text); continue }
-            // Too long for the rest of the page: as many whole sentences as fit, the rest on the next page.
-            let rest = sentences(b.text), cont = false
-            while (rest.length) {
-                let n = 0
-                while (n < rest.length && fits(b.kind, rest.slice(0, n + 1).join("").trim())) n++
-                if (n === 0 && page.length === 0) n = 1 // one sentence taller than a page: show it anyway
-                if (n === 0) { flush(); continue }
-                put(b.kind, rest.slice(0, n).join("").trim(), cont)
-                rest = rest.slice(n); cont = true
-                if (rest.length) flush()
-            }
-        }
-        flush()
-        pages = result.length ? result : [[]]
-        at = Math.min(at, total - 1)
-    }
 
     // build.sh packs games/<id>/rules.md as games/<id>/Rules.qml: an object whose `text` is the file.
     // Qt 6 reads no qrc file by XMLHttpRequest. The path is relative to this file, like the game pages:
     // AppLoad puts the app under its own qrc prefix. No file, or an empty one: "No rules written yet."
     function load() {
-        title = ""; blocks = []; pages = [[]]; at = 0; missing = false
+        title = ""; blocks = []; missing = false
+        scroller.toTop()
         if (pics) { pics.destroy(); pics = null }
         if (gameId === "") return
         if (picGames.indexOf(gameId) >= 0) {
             const pc = Qt.createComponent(Qt.resolvedUrl("../games/" + gameId + "/RulePics.qml"))
-            const o = pc.status === Component.Ready ? pc.createObject(pageArea) : null
+            const o = pc.status === Component.Ready ? pc.createObject(picBox) : null
             if (o) {
                 o.u = Qt.binding(() => reader.u)
-                o.width = Qt.binding(() => pageArea.width)
-                o.height = Qt.binding(() => pageArea.height)
-                o.visible = Qt.binding(() => reader.showPics)
-                o.at = Qt.binding(() => Math.max(0, reader.at - reader.pages.length))
+                o.width = Qt.binding(() => picBox.width)
                 pics = o
             }
         }
@@ -134,13 +76,9 @@ Rectangle {
         blocks = parse(text)
         missing = blocks.length === 0
         if (title === "") title = gameTitle(gameId)
-        Qt.callLater(paginate)
     }
 
     onGameIdChanged: load()
-    onTextWChanged: if (blocks.length) Qt.callLater(paginate)
-    Connections { target: pageArea; function onHeightChanged() { if (reader.blocks.length) Qt.callLater(reader.paginate) } }
-    Connections { target: Prefs; function onSmoothChanged() { if (reader.blocks.length) Qt.callLater(reader.paginate) } }
 
     // Takes every tap and key, so nothing reaches the game below.
     MouseArea { anchors.fill: parent }
@@ -148,8 +86,8 @@ Rectangle {
         id: keys
         focus: true
         Keys.onPressed: (e) => {
-            if (e.key === Qt.Key_Right || e.key === Qt.Key_Space) reader.at = Math.min(reader.at + 1, reader.total - 1)
-            else if (e.key === Qt.Key_Left) reader.at = Math.max(reader.at - 1, 0)
+            if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Space) scroller.page(1)
+            else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) scroller.page(-1)
             // Escape closes; Backspace does nothing here, as on every page without letters (helper/keys_test.go).
             else if (e.key === Qt.Key_Escape) reader.app.closeRules()
             e.accepted = true
@@ -160,62 +98,69 @@ Rectangle {
     Component.onCompleted: if (visible) { Keyboard.take(reader); keys.forceActiveFocus() }
     Component.onDestruction: Keyboard.give(reader)
 
-    // The measure: the same type and width as the text on the page, never shown.
-    Label { id: meas; visible: false; wrapMode: Text.Wrap; lineHeight: 1.15 }
-
-    // ---- the top line: Close, the title ----
+    // ---- the bar: Back, the game's picture and title, Redraw and Close ----
     Rectangle {
         id: head
-        width: parent.width; height: Math.round((Theme.touch + 40) * reader.u)
-        color: Theme.paper
+        width: parent.width; height: Math.round(Theme.barH * reader.u)
+        color: Theme.ink
         Btn {
             id: closeBtn
-            u: reader.u; quiet: true
-            text: reader.app.gameId !== "" ? "Back to the game" : "Close"
-            anchors.left: parent.left; anchors.leftMargin: Math.round(24 * reader.u); anchors.verticalCenter: parent.verticalCenter
+            bar: true; icon: Icons.back; u: reader.u
+            text: reader.app.gameId !== "" ? "Back to the game" : "Back"
             onClicked: reader.app.closeRules()
         }
-        GamePic { id: headPic; x: closeBtn.x + closeBtn.width + Math.round(28 * reader.u); y: Math.floor((head.height - height) / 2)
-            size: Math.round(96 * reader.u); gameId: reader.gameId; title: reader.title }
         Label {
-            anchors.left: headPic.right; anchors.leftMargin: Math.round(20 * reader.u)
-            anchors.right: redrawBtn.left; anchors.rightMargin: Math.round(16 * reader.u)
+            anchors.left: closeBtn.right; anchors.leftMargin: Math.round(16 * reader.u)
+            anchors.right: tools.left; anchors.rightMargin: Math.round(16 * reader.u)
             anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight; font.bold: true; font.pixelSize: Math.round(Theme.big * reader.u)
+            elide: Text.ElideRight; font.bold: true; font.pixelSize: Math.round(Theme.body * reader.u); color: Theme.paper
             text: "Rules: " + reader.title
         }
-        Btn {
-            id: redrawBtn
-            u: reader.u; quiet: true; text: "Redraw"
-            anchors.right: parent.right; anchors.rightMargin: Math.round(24 * reader.u); anchors.verticalCenter: parent.verticalCenter
-            onClicked: { if (reader.app.diaryNote) reader.app.diaryNote({ do: "redraw" }); reader.app.redraw() }
+        Row {
+            id: tools
+            anchors.right: parent.right
+            Btn {
+                bar: true; icon: Icons.redraw; u: reader.u; text: "Redraw"
+                onClicked: { if (reader.app.diaryNote) reader.app.diaryNote({ do: "redraw" }); reader.app.redraw() }
+            }
+            Btn { bar: true; icon: Icons.close; u: reader.u; text: "Close"; onClicked: reader.app.closeApp() }
         }
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: Theme.line; color: Theme.ink }
     }
 
-    // ---- the page ----
-    Item {
-        id: pageArea
-        anchors.top: head.bottom; anchors.bottom: foot.top
-        anchors.topMargin: Math.round(50 * reader.u); anchors.bottomMargin: Math.round(30 * reader.u)
-        x: Math.round((parent.width - reader.textW) / 2); width: reader.textW
-
-        Label {
-            visible: reader.missing
-            width: parent.width; wrapMode: Text.Wrap
-            font.pixelSize: reader.bodySize
-            text: "No rules written yet."
-        }
+    // ---- the text ----
+    Scroller {
+        id: scroller
+        objectName: "rulesScroller"
+        u: reader.u
+        anchors.top: head.bottom; anchors.bottom: parent.bottom; width: parent.width
+        contentHeight: words.y + words.height + Math.round(60 * reader.u)
         Column {
-            visible: !reader.showPics
+            id: words
+            x: Math.round((parent.width - reader.textW) / 2); y: Math.round(50 * reader.u); width: reader.textW
+            Item {
+                width: parent.width; height: headPic.height + Math.round(36 * reader.u)
+                GamePic { id: headPic; size: Math.round(144 * reader.u); gameId: reader.gameId; title: reader.title }
+                Label {
+                    x: headPic.width + Math.round(32 * reader.u); width: parent.width - x
+                    y: Math.round((headPic.height - height) / 2)
+                    wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight
+                    font.bold: true; font.pixelSize: Math.round(Theme.title * reader.u); text: reader.title
+                }
+            }
+            Label {
+                visible: reader.missing
+                width: parent.width; wrapMode: Text.Wrap
+                font.pixelSize: reader.bodySize
+                text: "No rules written yet."
+            }
             Repeater {
-                model: reader.pages[reader.at] || []
+                model: reader.blocks
                 Item {
                     width: reader.textW
                     readonly property int above: reader.spaceAbove(modelData.kind, index === 0)
                     height: above + txt.implicitHeight
                     Label {
-                        visible: modelData.kind === "li" && !modelData.cont
+                        visible: modelData.kind === "li"
                         y: parent.above; x: Math.round(8 * reader.u)
                         font.pixelSize: reader.bodySize; font.bold: true; lineHeight: 1.15
                         text: "•"
@@ -232,33 +177,11 @@ Rectangle {
                     }
                 }
             }
-        }
-    }
-
-    // ---- the bottom line: Back, page x of y, Next ----
-    Item {
-        id: foot
-        anchors.bottom: parent.bottom; anchors.bottomMargin: Math.round(40 * reader.u)
-        x: pageArea.x; width: reader.textW; height: Math.round(Theme.touch * 1.25 * reader.u)
-        Rectangle { y: -Math.round(20 * reader.u); width: parent.width; height: Theme.line; color: Theme.ink }
-        Btn {
-            anchors.left: parent.left; anchors.bottom: parent.bottom
-            u: reader.u; textSize: Theme.big; text: "‹ Back"
-            width: Math.round(Math.max(implicitWidth, 300 * reader.u)); height: parent.height
-            enabled: reader.at > 0
-            onClicked: reader.at = reader.at - 1
-        }
-        Label {
-            anchors.centerIn: parent
-            font.pixelSize: Math.round(Theme.big * reader.u)
-            text: "page " + (reader.at + 1) + " of " + reader.total
-        }
-        Btn {
-            anchors.right: parent.right; anchors.bottom: parent.bottom
-            u: reader.u; textSize: Theme.big; text: "Next ›"; strong: true
-            width: Math.round(Math.max(implicitWidth, 300 * reader.u)); height: parent.height
-            enabled: reader.at < reader.total - 1
-            onClicked: reader.at = reader.at + 1
+            Item {
+                id: picBox
+                visible: reader.pics !== null
+                width: parent.width; height: reader.pics ? reader.pics.y + reader.pics.height : 0
+            }
         }
     }
 }

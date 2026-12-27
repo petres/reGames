@@ -14,7 +14,7 @@ Sheet {
     }
     Rectangle {
         width: parent.width; height: Math.round(Theme.touch * rs.app.u)
-        radius: Math.round(10 * rs.app.u); antialiasing: true
+        radius: Math.round(Theme.btnRadius * rs.app.u); antialiasing: true
         color: Theme.paper; border.width: Theme.outline; border.color: Theme.ink
         Label { id: addr; anchors.centerIn: parent; font.bold: true; font.pixelSize: Math.round(Theme.big * rs.app.u); text: "" }
     }

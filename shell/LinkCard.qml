@@ -58,7 +58,7 @@ Item {
 
     Item {
         // Under the game's bar: Games, Rules and Turn answer while the card shows (as EndCard, WaitCard).
-        anchors.fill: parent; anchors.topMargin: Math.round((Theme.touch + 40) * lc.app.u)
+        anchors.fill: parent; anchors.topMargin: Math.round(Theme.barH * lc.app.u)
         visible: !!lc.lk && lc.st !== "play" && !lc.hidden && !(lc.open && (lc.st === "waiting" || lc.st === "away"))
             && !(lc.over && lc.st === "away")
         MouseArea { anchors.fill: parent }
@@ -67,8 +67,8 @@ Item {
             anchors.centerIn: parent
             width: Math.round(Math.min(parent.width - 80 * lc.app.u, 1300 * lc.app.u))
             height: Math.round(card.implicitHeight + 100 * lc.app.u)
-            color: Theme.paper; border.width: Theme.outline * 2; border.color: Theme.ink
-            radius: Math.round(18 * lc.app.u); antialiasing: true
+            color: Theme.paper; border.width: Theme.frame; border.color: Theme.ink
+            radius: Math.round(Theme.radius * lc.app.u); antialiasing: true
             Column {
                 id: card
                 x: Math.round(50 * lc.app.u); y: Math.round(50 * lc.app.u)

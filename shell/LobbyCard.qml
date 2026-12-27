@@ -31,8 +31,8 @@ Rectangle {
     readonly property string waiting: hall.asked ? "Waiting for " + hall.asked.name + ": " + app.titleOf(hall.asked.game) + "."
         : hall.want !== "" ? "Waiting for someone to connect: " + app.titleOf(hall.want) + "." : ""
     height: Math.round(col.implicitHeight + 2 * padY)
-    radius: Math.round(20 * u); antialiasing: true
-    color: framed ? Theme.paper : "transparent"; border.width: framed ? Theme.outline : 0; border.color: Theme.ink
+    radius: Math.round(Theme.radius * u); antialiasing: true
+    color: framed ? Theme.paper : "transparent"; border.width: framed ? Theme.frame : 0; border.color: Theme.ink
 
     Column {
         id: col
