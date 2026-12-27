@@ -41,7 +41,7 @@ const (
 	// 61, 161 and 162: playing together (together.go).
 )
 
-const defaultDir = "/home/root/.local/share/gamespaper"
+const defaultDir = "/home/root/.local/share/gamespaperkit"
 
 type entry struct {
 	g        kit.Game

@@ -294,7 +294,7 @@ Rectangle {
 
     AppLoad {
         id: endpoint
-        applicationID: "gamespaper"
+        applicationID: "gamespaperkit"
         onMessageReceived: (type, contents) => {
             let m = {}
             try { m = JSON.parse(contents) } catch (e) { return }
