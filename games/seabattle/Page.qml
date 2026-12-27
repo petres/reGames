@@ -185,7 +185,7 @@ Item {
                     width: (modelData.dir === 0 ? len : 1) * sea.cell - 2 * inset
                     height: (modelData.dir === 1 ? len : 1) * sea.cell - 2 * inset
                     radius: Math.round(sea.cell * 0.3); antialiasing: true
-                    color: modelData.sunk ? Theme.badFill : Theme.player2Fill
+                    color: modelData.sunk ? (Theme.on ? Theme.badFill : Theme.grey1) : Theme.player2Fill
                     border.width: modelData.sunk ? Math.max(6, Math.round(10 * sea.pg.u)) : Theme.outline
                     border.color: modelData.sunk ? Theme.bad : sea.pg.chosenOnGrid === index ? (sea.pg.app.calm ? Theme.select : Theme.pressed) : Theme.ink
                 }

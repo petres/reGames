@@ -38,10 +38,13 @@ QtObject {
 
     readonly property color ink: "#000000"
     readonly property color paper: "#ffffff"
-    // The greys that the screen's 16 levels show cleanly; fast modes draw only black and white.
-    readonly property color grey1: "#d8d8d8"
-    readonly property color grey2: "#a0a0a0"
-    readonly property color grey3: "#606060"
+    // The greys that the screen's 16 levels show cleanly; fast modes draw only black and white. With colour off
+    // they alone tell areas apart, so there they lie further apart (the reMarkable 2: docs/colour.md).
+    readonly property color grey1: on ? "#d8d8d8" : "#cccccc"
+    readonly property color grey2: on ? "#a0a0a0" : "#888888"
+    readonly property color grey3: on ? "#606060" : "#555555"
+    // Colour off only: a choice or a mistake, beside grey 1 (right, last move, lit, player 1).
+    readonly property color greyMark: "#aaaaaa"
 
     // The palette: near the reMarkable pen colours, which the panel is made to show.
     // Strong colours: lines, rings, marks and large type. Contrast to white 5:1 or more.
@@ -63,16 +66,16 @@ QtObject {
     readonly property var swatches: [
         ["Ink", ink], ["Grey 3", grey3], ["Grey 2", grey2], ["Grey 1", grey1],
         ["Red", red], ["Blue", blue], ["Green", green], ["Violet", violet],
-        ["Yellow", yellow], ["Mint", mint], ["Sky", sky], ["Rose", rose], ["Lilac", lilac], ["Wood", wood]]
+        ["Yellow", yellow], ["Mint", mint], ["Sky", sky], ["Rose", rose], ["Lilac", lilac], ["Wood", wood]].concat(on ? [] : [["Grey mark", greyMark]])
 
     // Roles. Each has a second sign in the page (shape, frame, weight or letter): colour never stands alone.
     readonly property color select: on ? blue : ink          // the chosen cell or piece, my choice
-    readonly property color selectFill: on ? sky : grey1      // the area round a choice
+    readonly property color selectFill: on ? sky : greyMark   // the area round a choice
     readonly property color target: on ? blue : ink           // where the chosen piece may go
     readonly property color good: on ? green : ink            // right, finished, solved
     readonly property color goodFill: on ? mint : grey1
     readonly property color bad: on ? red : ink               // wrong, clash, check, too many
-    readonly property color badFill: on ? rose : grey1
+    readonly property color badFill: on ? rose : greyMark
     readonly property color lastFill: on ? yellow : grey1     // the last move, a letter in the wrong place
     readonly property color litFill: on ? yellow : grey1      // a cell in a lantern's light
     readonly property color lastMark: on ? red : ink          // the last stone or disc

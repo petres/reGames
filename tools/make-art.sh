@@ -3,7 +3,7 @@
 #   games/chess/pieces/<c><P>.png   the cburnett pieces (svg/) at 180 px, grey levels, with a white edge
 #                                   that keeps them clear of the hatched squares
 #   games/chess/pieces/hatch.png    the tile of the dark squares in the "hatch" style (black and white only)
-#   icon.png                        the app's icon in AppLoad (a black knight, 1 bit)
+#   icon.png                        the app's icon in AppLoad (from icon.svg)
 # Needs Docker; builds the images gamespaper-tools and gamespaper-art (tools/) when they are missing.
 # GAMESPAPER_TIME_LIMIT: the time the drawing may take inside the container (as timeout(1) reads it); default 20m.
 set -euo pipefail
@@ -33,9 +33,7 @@ def png(path, w, h, px):
 P = 10
 png("games/chess/pieces/hatch.png", P, P, [0 if ((x + y) % P) in (0, 1) else 255 for y in range(P) for x in range(P)])
 PY
-rsvg-convert -w 400 -h 400 games/chess/pieces/svg/bN.svg -o "$t/n.png"
-convert -size 512x512 xc:white "$t/n.png" -gravity center -composite -fill none -stroke black -strokewidth 16 \
-  -draw "roundrectangle 12,12 499,499 48,48" -colorspace Gray -threshold 50% -type bilevel -strip icon.png
+rsvg-convert -w 512 -h 512 icon.svg -o icon.png
 rm -rf "$t"
 '
 ls -la games/chess/pieces/*.png icon.png | awk '{print $5, $9}'

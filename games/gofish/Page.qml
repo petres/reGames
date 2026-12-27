@@ -122,7 +122,7 @@ CardTable {
                             border.width: Theme.line; border.color: Theme.grey2
                             Label {
                                 visible: modelData.list.length === 0
-                                anchors.centerIn: parent; color: Theme.grey3
+                                anchors.centerIn: parent; color: Theme.on || modelData.mine ? Theme.grey3 : Theme.ink
                                 font.pixelSize: Math.round(Theme.small * t.u); text: "no books yet"
                             }
                             Row {

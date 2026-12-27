@@ -98,6 +98,21 @@ Contrast is the WCAG ratio ([W3C](https://www.w3.org/TR/WCAG21/#dfn-contrast-rat
 
 These sizes are a choice, not a measured limit. Below 4 px, a colour line on Gallery 3 may show as grey or black.
 
+## The greys with Colour: off
+
+The values above are for Colour: on. With Colour: off (the default of the reMarkable 2 build) the greys alone tell
+areas apart, so they lie further apart, each on one of the screen's 16 levels:
+
+| Grey | Colour on | Colour off | Use with colour off |
+|---|---|---|---|
+| Grey 1 | `#d8d8d8` | `#cccccc` | right, finished, last move, lit, player 1, boards |
+| Grey mark | | `#aaaaaa` | the choice, wrong, clash |
+| Grey 2 | `#a0a0a0` | `#888888` | player 2, card backs, dark squares, lines |
+| Grey 3 | `#606060` | `#555555` | small help text, remembered floor |
+
+Before, a choice, a mistake, the last move and player 1 all had grey 1. The game pictures (`tile-*-grey.png`) keep
+their own greys. The Colour test page shows the greys in use.
+
 ## The dungeon look
 
 Deep halls and Torch and deck have a second look, **Dungeon look: Dark / Light** (Settings and both New sheets,

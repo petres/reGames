@@ -7,7 +7,7 @@ Games is an AppLoad app with a backend. AppLoad loads the app folder `gamespaper
 | File | What |
 |---|---|
 | `manifest.json` | the app's id `gamespaper`, its name, the QML entry `/shell/main.qml` |
-| `icon.png` | the icon in AppLoad's list |
+| `icon.svg`, `icon.png` | the icon in AppLoad's list: two dice (drawn from the SVG file) |
 | `resources.rcc` | the screen: every `.qml`, `.js` and `.png` of `shell/` and of the listed games, packed by Qt's `rcc` |
 | `backend/entry` | the helper: one static Go program; AppLoad starts it and talks to it over a socket |
 
@@ -204,7 +204,7 @@ later game that needs its own messages.
 
 These tools run once after a change of their sources; their results are committed.
 
-- `tools/make-art.sh` draws `games/chess/pieces/*.png`, `hatch.png` and `icon.png` from the SVG pieces in
+- `tools/make-art.sh` draws `icon.png` from `icon.svg`, and `games/chess/pieces/*.png` and `hatch.png` from the SVG pieces in
   `games/chess/pieces/svg/`. It needs the image `gamespaper-art` (`tools/Dockerfile.art`: the tools image plus
   librsvg), which it builds when missing.
 - `tools/make-pictures.sh` draws each game's picture (`games/<id>/tile.svg`) as PNG files at the sizes the shell

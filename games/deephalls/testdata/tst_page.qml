@@ -109,9 +109,9 @@ Item {
         // foe and a thing stand on a ground shadow.
         function test_lightAndShadow() {
             Prefs.dungeonLook = "dark"
-            const light = [Theme.dungeonFloorNear, Theme.dungeonFloorMid, Theme.dungeonFloorFar].map(String)
             for (const side of [false, true]) for (const colour of [true, false]) {
                 form(side); Prefs.colour = colour
+                const light = [Theme.dungeonFloorNear, Theme.dungeonFloorMid, Theme.dungeonFloorFar].map(String) // the greys follow the colour setting
                 for (const n of ["open", "play", "fight", "lit"]) {
                     show(n)
                     const img = grabImage(root)

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- The app's icon (icon.png: rsvg-convert -w 512 -h 512 icon.svg -o icon.png). White signs on a black
+       rounded square, black and white only, for e-ink. -->
+  <rect x="16" y="16" width="224" height="224" rx="48" fill="black"/>
+  <!-- Two dice. -->
+  <g transform="rotate(-12 98 104)">
+    <rect x="52" y="58" width="92" height="92" rx="19" fill="white"/>
+    <g fill="black"><circle cx="120" cy="82" r="9.5"/><circle cx="98" cy="104" r="9.5"/><circle cx="76" cy="126" r="9.5"/></g>
+  </g>
+  <g transform="rotate(14 158 156)">
+    <rect x="109" y="107" width="98" height="98" rx="21" fill="white" stroke="black" stroke-width="10"/>
+    <g fill="black"><circle cx="135" cy="133" r="9.5"/><circle cx="181" cy="133" r="9.5"/><circle cx="158" cy="156" r="9.5"/><circle cx="135" cy="179" r="9.5"/><circle cx="181" cy="179" r="9.5"/></g>
+  </g>
+</svg>
